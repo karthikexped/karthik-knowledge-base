@@ -1,0 +1,45 @@
+# FaceTime Auto-Responder Automation Summary
+Created on: April 25, 2026
+Version: 1.2 (Final - Updated: Apr 25, 10:45 AM)
+
+## Project Overview
+Automated responder for missed FaceTime calls from specific contacts during an AI workshop.
+
+## Configuration Specs
+- **Active Dates**: April 25 and April 26, 2026.
+- **Auto-Reply Message**: "Hi da, I'm in an AI-workshop today and tomorrow, will text you Monday. PS: This is an automated message"
+- **Monitored Contacts**:
+  - +17062633120
+  - +12523275879
+  - 9363225479
+  - +917588299168
+  - +491733207556
+  - +4917623402388 (Shreya Dhumal)
+
+## Implementation Details
+1.  **Automation Script**: `~/.local/bin/facetime_autoresponder.sh`
+    - **v1.1/1.2 Update**: Fixed logic to only update the "last check" timestamp upon a successful database query. This ensures no missed calls if permissions or database access fail temporarily.
+2.  **Background Service**: `~/Library/LaunchAgents/com.user.facetime_autoresponder.plist`
+    - **On-Demand Execution**: Configured with `WatchPaths`. It only triggers when the FaceTime database file is modified (i.e., at the exact moment a call is logged).
+    - Verified running successfully as of April 25, 10:50 AM.
+
+## Security & Permissions (CRITICAL)
+- **Full Disk Access (FDA)**: Must be granted to **`/bin/bash`** in System Settings > Privacy & Security. 
+- **Requirement**: Without FDA for the bash binary, the background LaunchAgent cannot read the macOS Call History database (`CallHistory.storedata`).
+
+## Verified Activity
+- **Shreya Dhumal (+4917623402388)**: Call detected at 10:19 AM. Auto-reply manually triggered and successfully sent at 10:24 AM during verification.
+- **Background Service**: Successfully completed first clean run at 10:28 AM after FDA was granted to bash.
+
+## Useful Commands
+
+### Monitoring Logs
+`tail -f ~/Library/Logs/facetime_autoresponder.log`
+
+### Check Service Status
+`launchctl list | grep facetime_autoresponder`
+
+### Manual Control
+- **Stop**: `launchctl unload ~/Library/LaunchAgents/com.user.facetime_autoresponder.plist`
+- **Start**: `launchctl load ~/Library/LaunchAgents/com.user.facetime_autoresponder.plist`
+- **Manual Run**: `bash ~/.local/bin/facetime_autoresponder.sh`
